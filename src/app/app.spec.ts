@@ -86,4 +86,24 @@ describe('App', () => {
     expect(choices().map((c) => c.getAttribute('aria-checked'))).toEqual(['false', 'true']);
     expect(localStorage.getItem('unruly.colour')).toBe('2');
   });
+
+  it('has a Tap to cycle switch, remembered, which hides the palette', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance as unknown as {
+      screens: { endTutorial(): void; openFreePlay(): void };
+    };
+    app.screens.endTutorial();
+    app.screens.openFreePlay();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(
+      Array.from(element.querySelectorAll('puzzle-switch'), (s) => s.textContent?.trim()),
+    ).toEqual(['Thinking', 'Tap to cycle', 'Show mistakes']);
+    expect(element.querySelector('unruly-board .board-palette')).toBeTruthy();
+
+    (element.querySelector('puzzle-switch.tap-to-cycle input') as HTMLInputElement).click();
+    await fixture.whenStable();
+    expect(element.querySelector('unruly-board .board-palette')).toBeNull();
+    expect(localStorage.getItem('unruly.tapToCycle')).toBe('1');
+  });
 });

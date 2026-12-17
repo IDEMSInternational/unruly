@@ -163,15 +163,19 @@ function touch(
   state: UnrulyState,
   x: number,
   y: number,
-  { dx = 0, dy = 0, picked = ONE, thinking = false } = {},
+  { dx = 0, dy = 0, picked = ONE, thinking = false, cycle = false } = {},
 ) {
-  const t = new UnrulyTouch(state, { x: x + 0.5, y: y + 0.5 }, { picked, thinking });
+  const t = new UnrulyTouch(state, { x: x + 0.5, y: y + 0.5 }, { picked, thinking, cycle });
   t.moveTo({ x: x + 0.5 + dx, y: y + 0.5 + dy });
   return t;
 }
 const tap = (state: UnrulyState, picked = ONE, thinking = false) =>
   touch(state, 1, 0, { dx: 0.05, dy: -0.05, picked, thinking }).finish(); // a little finger jitter
-const swipe = (state: UnrulyState, dy: number, dx = 0) => touch(state, 1, 0, { dx, dy }).finish();
+const swipe = (state: UnrulyState, dy: number, dx = 0, cycle = false) =>
+  touch(state, 1, 0, { dx, dy, cycle }).finish();
+/** A tap with "Tap to cycle" on (the palette's colour ignored). */
+const cycleTap = (state: UnrulyState, thinking = false) =>
+  touch(state, 1, 0, { dx: 0.05, picked: ZERO, thinking, cycle: true }).finish();
 const play = (state: UnrulyState, move: UnrulyMove | null) => applyMove(state, move!)!;
 
 describe('Unruly taps and swipes', () => {
@@ -181,6 +185,30 @@ describe('Unruly taps and swipes', () => {
     const white = play(black, tap(black, ZERO)); // white picked: changes it
     expect(white.cells[1]).toBe(ZERO);
     expect(play(white, tap(white, ZERO)).cells[1]).toBe(EMPTY); // white again: emptied
+  });
+
+  it('tap to cycle: black, white, then empty again, whatever is picked', () => {
+    const black = play(tutorialStart, cycleTap(tutorialStart));
+    expect(black.cells[1]).toBe(ONE);
+    const white = play(black, cycleTap(black));
+    expect(white.cells[1]).toBe(ZERO);
+    expect(play(white, cycleTap(white)).cells[1]).toBe(EMPTY);
+    // Swipes work the same, and given squares stay as they are.
+    expect(play(tutorialStart, swipe(tutorialStart, 0.4, 0, true)).cells[1]).toBe(ZERO);
+    expect(touch(tutorialStart, 0, 0, { cycle: true }).finish()).toBeNull();
+  });
+
+  it('tap to cycle while thinking: tentative colours, sure squares left alone', () => {
+    const thought = play(tutorialStart, cycleTap(tutorialStart, true));
+    expect([thought.cells[1], thought.tentative[1]]).toEqual([ONE, 1]);
+    expect(cycleTap(thought, true)).toEqual({
+      kind: 'set',
+      at: { x: 1, y: 0 },
+      value: ZERO,
+      tentative: true,
+    });
+    const sure = play(tutorialStart, cycleTap(tutorialStart));
+    expect(cycleTap(sure, true)).toBeNull();
   });
 
   it('swipe: up for black, down for white, whatever is picked', () => {

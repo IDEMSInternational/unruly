@@ -18,6 +18,7 @@
       <unruly-board
         [state]="play.state()"
         [thinking]="thinking()"
+        [cycle]="tapToCycle()"
         [showMistakes]="play.showMistakes()"
         [(colour)]="colour"
         (move)="play.move($event)"
@@ -39,6 +40,14 @@
           </button>
         }
       </div>
+      <puzzle-switch
+        puzzleTools
+        class="tap-to-cycle"
+        [(checked)]="tapToCycle"
+        description="Each tap: black, white, empty"
+      >
+        Tap to cycle
+      </puzzle-switch>
     </puzzle-shell>
   } @else {
     <puzzle-home [controls]="s" />
