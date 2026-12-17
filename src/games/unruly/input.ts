@@ -20,7 +20,7 @@ export const DEFAULT_SLOP = 0.25;
  * Given squares can't be changed. Positions are in squares.
  *
  * With "Tap to cycle" on, a tap ignores the palette and moves the square
- * on from empty to black, white and empty again; swipes work as usual.
+ * on from empty to black, white and empty again; swipes do nothing.
  *
  * In thinking mode, new colours are tentative (drawn smaller), and sure
  * ones are protected: they can't be changed, so discarding a hypothesis
@@ -76,10 +76,11 @@ export class UnrulyTouch {
 
   /**
    * The colour the swipe gives as things stand: ONE (up) or ZERO (down), or
-   * null if it isn't a swipe, has come back near the start, or is sideways.
+   * null if it isn't a swipe, has come back near the start, is sideways, or
+   * taps cycle the colours (no swipes then).
    */
   get swipeColour(): number | null {
-    if (!this.moved || !this.onGrid) return null;
+    if (!this.moved || !this.onGrid || this.cycle) return null;
     if (Math.hypot(this.dx, this.dy) <= this.slop) return null; // back near the start
     if (Math.abs(this.dy) <= Math.abs(this.dx)) return null; // sideways
     return this.dy < 0 ? ONE : ZERO;

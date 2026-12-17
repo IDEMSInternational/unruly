@@ -193,8 +193,10 @@ describe('Unruly taps and swipes', () => {
     const white = play(black, cycleTap(black));
     expect(white.cells[1]).toBe(ZERO);
     expect(play(white, cycleTap(white)).cells[1]).toBe(EMPTY);
-    // Swipes work the same, and given squares stay as they are.
-    expect(play(tutorialStart, swipe(tutorialStart, 0.4, 0, true)).cells[1]).toBe(ZERO);
+    // Swipes do nothing (no preview either), and given squares stay as they are.
+    expect(swipe(tutorialStart, 0.4, 0, true)).toBeNull();
+    expect(swipe(tutorialStart, -0.4, 0, true)).toBeNull();
+    expect(touch(tutorialStart, 1, 0, { dy: 0.4, cycle: true }).swipeColour).toBeNull();
     expect(touch(tutorialStart, 0, 0, { cycle: true }).finish()).toBeNull();
   });
 
