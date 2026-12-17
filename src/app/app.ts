@@ -14,7 +14,7 @@ import { PuzzleStage } from '@studio/container/puzzle-stage/puzzle-stage';
 import { PuzzleSplash } from '@studio/container/puzzle-splash/puzzle-splash';
 import { PuzzleSwitch } from '@studio/container/puzzle-switch/puzzle-switch';
 import { PuzzleTutorial } from '@studio/container/puzzle-tutorial/puzzle-tutorial';
-import { readStored, writeStored } from '@studio/container/stored-setting';
+import { readStored, storedSetting, writeStored } from '@studio/container/stored-setting';
 import { UnrulyBoard } from '../games/unruly/board/unruly-board';
 import { ONE, ZERO } from '../games/unruly/description';
 import { unrulyGame } from '../games/unruly/unruly-game';
@@ -46,6 +46,11 @@ export class App {
   /** Home page, daily puzzles, Beat the clock, timed play and the tutorial. */
   protected readonly screens = new PuzzleScreens(unrulyGame, unrulyTutorial, version);
 
+  /**
+   * Tap to cycle: taps move a square from empty to black, white and empty,
+   * instead of giving the colour picked under the board. Remembered on the device.
+   */
+  protected readonly tapToCycle = storedSetting(`${unrulyGame.id}.tapToCycle`);
   /** The colour a tap gives, picked under the board; remembered on the device. */
   protected readonly colour = signal(readStored(COLOUR_KEY) === String(ZERO) ? ZERO : ONE);
   /** The tutorial's picked colour: black at the start of every tutorial. */

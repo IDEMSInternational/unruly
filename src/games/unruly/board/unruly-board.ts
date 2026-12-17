@@ -64,7 +64,8 @@ interface Rect {
 
 /**
  * Board for Unruly, drawn as SVG in square units, with the palette of
- * colours under the grid. Emits moves; never changes state itself.
+ * colours under the grid (hidden while taps cycle the colours, its space
+ * kept). Emits moves; never changes state itself.
  */
 @Component({
   selector: 'unruly-board',
@@ -79,6 +80,11 @@ export class UnrulyBoard {
   readonly hint = input<UnrulyHint | null>(null);
   /** Thinking mode: new colours are tentative, drawn smaller. */
   readonly thinking = input(false);
+  /**
+   * Tap to cycle: taps move a square from empty to black, white and empty;
+   * the palette is hidden, its space left empty.
+   */
+  readonly cycle = input(false);
   /** Show mistakes: three in a row, and colours a line has too many of, in red. */
   readonly showMistakes = input(false);
   /** The colour a tap gives (ONE or ZERO), picked in the palette under the grid. */
@@ -102,6 +108,7 @@ export class UnrulyBoard {
 
   protected readonly viewBox = computed(() => {
     const { w, h } = this.state();
+    // The palette's space stays while taps cycle, so the board doesn't move.
     return `-0.1 -0.1 ${w + 0.2} ${h + this.palette().height + 0.2}`;
   });
 
@@ -166,6 +173,7 @@ export class UnrulyBoard {
           picked: this.colour(),
           slop: this.slop(),
           thinking: this.thinking(),
+          cycle: this.cycle(),
         }),
     );
   }

@@ -19,6 +19,9 @@ export const DEFAULT_SLOP = 0.25;
  *   vertical swipes count, and moving back near the start cancels one.
  * Given squares can't be changed. Positions are in squares.
  *
+ * With "Tap to cycle" on, a tap ignores the palette and moves the square
+ * on from empty to black, white and empty again; swipes do nothing.
+ *
  * In thinking mode, new colours are tentative (drawn smaller), and sure
  * ones are protected: they can't be changed, so discarding a hypothesis
  * never loses work the player was sure of.
@@ -29,6 +32,7 @@ export class UnrulyTouch {
   private readonly picked: number;
   private readonly slop: number;
   private readonly thinking: boolean;
+  private readonly cycle: boolean;
   /** The square the touch acts on. */
   readonly square: Point;
   /** False for a touch that starts off the grid (e.g. between it and the palette). */
@@ -41,18 +45,19 @@ export class UnrulyTouch {
 
   /**
    * `picked`: the colour a tap gives (ONE or ZERO). `slop`: see DEFAULT_SLOP.
-   * `thinking`: thinking mode.
+   * `thinking`: thinking mode. `cycle`: taps cycle empty, black, white.
    */
   constructor(
     state: UnrulyState,
     start: Point,
-    { picked = ONE, slop = DEFAULT_SLOP, thinking = false } = {},
+    { picked = ONE, slop = DEFAULT_SLOP, thinking = false, cycle = false } = {},
   ) {
     this.state = state;
     this.start = start;
     this.picked = picked;
     this.slop = slop;
     this.thinking = thinking;
+    this.cycle = cycle;
     this.square = squareAt(state, start.x, start.y);
     this.onGrid = start.x >= 0 && start.y >= 0 && start.x < state.w && start.y < state.h;
   }
@@ -71,10 +76,11 @@ export class UnrulyTouch {
 
   /**
    * The colour the swipe gives as things stand: ONE (up) or ZERO (down), or
-   * null if it isn't a swipe, has come back near the start, or is sideways.
+   * null if it isn't a swipe, has come back near the start, is sideways, or
+   * taps cycle the colours (no swipes then).
    */
   get swipeColour(): number | null {
-    if (!this.moved || !this.onGrid) return null;
+    if (!this.moved || !this.onGrid || this.cycle) return null;
     if (Math.hypot(this.dx, this.dy) <= this.slop) return null; // back near the start
     if (Math.abs(this.dy) <= Math.abs(this.dx)) return null; // sideways
     return this.dy < 0 ? ONE : ZERO;
@@ -95,6 +101,8 @@ export class UnrulyTouch {
       const colour = this.swipeColour;
       if (colour === null || colour === value) return null;
       next = colour;
+    } else if (this.cycle) {
+      next = value === EMPTY ? ONE : value === ONE ? ZERO : EMPTY;
     } else {
       next = value === this.picked ? EMPTY : this.picked;
     }
