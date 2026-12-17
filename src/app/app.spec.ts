@@ -87,7 +87,7 @@ describe('App', () => {
     expect(localStorage.getItem('unruly.colour')).toBe('2');
   });
 
-  it('has a Tap to cycle switch, remembered, which hides the palette', async () => {
+  it('has a Tap to cycle switch, remembered, which hides the palette but keeps its space', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance as unknown as {
       screens: { endTutorial(): void; openFreePlay(): void };
@@ -100,10 +100,13 @@ describe('App', () => {
       Array.from(element.querySelectorAll('puzzle-switch'), (s) => s.textContent?.trim()),
     ).toEqual(['Thinking', 'Tap to cycle', 'Show mistakes']);
     expect(element.querySelector('unruly-board .board-palette')).toBeTruthy();
+    const viewBox = () => element.querySelector('unruly-board svg')?.getAttribute('viewBox');
+    const before = viewBox();
 
     (element.querySelector('puzzle-switch.tap-to-cycle input') as HTMLInputElement).click();
     await fixture.whenStable();
     expect(element.querySelector('unruly-board .board-palette')).toBeNull();
+    expect(viewBox()).toBe(before); // the palette's space stays: the board doesn't move
     expect(localStorage.getItem('unruly.tapToCycle')).toBe('1');
   });
 });
